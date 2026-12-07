@@ -177,4 +177,95 @@ describe("setupFilterHeader", () => {
         expect($table.find("input[name='q']").val()).toBe("needle");
         expect(submitSpy).toHaveBeenCalled();
     });
+
+    it("renders a labeled bar above the table when filterLayout is above", () => {
+        const { $table } = mountTableShell();
+        const opts = tableOptions({
+            features: { filtering: true },
+            filterLayout: "above",
+            columns: [
+                column("name", {
+                    label: "Name",
+                    features: { filter: true },
+                    filter: { type: "text", operator: "~=~" },
+                }),
+                column("sku", {
+                    label: "SKU",
+                    features: { filter: false },
+                }),
+            ],
+        });
+
+        const $form = KGrid.setupFilterHeader($table, opts);
+        expect($table.find(".thead-filters tr").length).toBe(0);
+        expect($form.attr("hidden")).toBe("hidden");
+
+        const $bar = $table.prev(".kgrid-filter-bar");
+        expect($bar.length).toBe(1);
+        expect($bar.children("form.table-filter-form")[0]).toBe($form[0]);
+
+        const $field = $bar.children(".kgrid-filter-field[data-name='name']");
+        expect($field.length).toBe(1);
+        expect($field.children("label.kgrid-filter-label").text()).toBe("Name");
+        const $input = $field.find("input[name='name']");
+        expect($input.attr("form")).toBe($form.attr("id"));
+        expect($input.attr("data-operator")).toBe("~=~");
+        expect($field.children("label").attr("for")).toBe($input.attr("id"));
+        expect($bar.find("[data-name='sku']").length).toBe(0);
+
+        const submitSpy = vi.fn();
+        $form.on("submit", (e) => {
+            e.preventDefault();
+            submitSpy();
+        });
+        vi.useFakeTimers();
+        $input.val("acme").trigger("input");
+        expect(submitSpy).not.toHaveBeenCalled();
+        vi.advanceTimersByTime(300);
+        expect(submitSpy).toHaveBeenCalledOnce();
+        vi.useRealTimers();
+    });
+
+    it("hides an above-layout field when the column is user-hidden", () => {
+        const { $table } = mountTableShell();
+        const columns = [
+            column("name", {
+                label: "Name",
+                features: { filter: true },
+                filter: { type: "text" },
+                userHidden: true,
+            }),
+        ];
+        const opts = tableOptions({
+            features: { filtering: true },
+            filterLayout: "above",
+            columns,
+        });
+        KGrid.setupFilterHeader($table, opts);
+        const $field = $table.prev(".kgrid-filter-bar").children(".kgrid-filter-field");
+        expect($field.hasClass("kgrid-user-hidden")).toBe(true);
+
+        columns[0].userHidden = false;
+        KGrid.applyLayoutToDom($table, columns, opts);
+        expect($field.hasClass("kgrid-user-hidden")).toBe(false);
+    });
+
+    it("rejects an unknown filterLayout", () => {
+        const { $table } = mountTableShell();
+        expect(() =>
+            KGrid.setupFilterHeader(
+                $table,
+                tableOptions({
+                    features: { filtering: true },
+                    filterLayout: "sidebar",
+                    columns: [
+                        column("name", {
+                            features: { filter: true },
+                            filter: { type: "text" },
+                        }),
+                    ],
+                })
+            )
+        ).toThrow(/filterLayout/);
+    });
 });

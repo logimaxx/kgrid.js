@@ -622,6 +622,10 @@
         $rows.each(function () {
             CT.applyLayoutToRow($(this), columns);
         });
+        const $bar = $table.prevAll(".kgrid-filter-bar").first();
+        if ($bar.length) {
+            CT.applyLayoutToRow($bar, columns);
+        }
         const visible = CT.layoutVisibleColumns(columns);
         const hasActions = $table.find(".kgrid-row-actions").length > 0;
         CT.syncActionColumnColgroup($table, visible.length, hasActions, options, visible);

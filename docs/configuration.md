@@ -114,7 +114,7 @@ For **each** column object:
 | When enabled | Configure | Purpose |
 |--------------|-----------|---------|
 | View mode (optional) | `display` | Custom Handlebars HTML or click handlers; omit for `{{name}}` |
-| `features.filter` + table `features.filtering` | `filter` | Filter control in header (`type`, `operator`, `options` for selects) |
+| `features.filter` + table `features.filtering` | `filter` | Filter control (`type`, `operator`, `options` for selects). Header row by default; `filterLayout: "above"` puts the same controls in a labeled bar before the table |
 | `features.create` + table `features.create` | `insert` | Control in the new-record row (`type`, `required`, `options`, …) |
 | `features.update` + table `features.update` | `update` | Inline edit control in data rows |
 
@@ -280,6 +280,7 @@ CSS on `.custom-table-shell`: `data-interaction="view|edit"`. Optional overrides
 | `labelsRowAttrs` | `object` | Label header row |
 | `dataRowAttrs` | `object` | Data `<tr>` template |
 | `filtersRowAttrs` | `object` | Filter row |
+| `filterLayout` | `'header' \| 'above'` | Where filter controls render. Default `"header"` (inputs in the thead, aligned to columns). `"above"` renders a labeled bar before the table. Same fields, operators, defaults, and saved filters |
 | `pagingFooterAttrs` | `object` | Paging `<tfoot>` |
 | `setAttrAsId` | `boolean` | Passed to KViews |
 
@@ -369,7 +370,11 @@ Check types with `KGrid.isValidInputType(type)`.
 
 Check types with `KGrid.isValidFilterType(type)`.
 
-Filter controls use `form=""` pointing at a hidden `<form>` (rows cannot wrap one `<form>`). Filter submits are debounced by default (`filterDebounceMs: 300`); set `debounceMs: 0` on a column/filter to make that control submit immediately.
+Filter controls use `form=""` pointing at a hidden `<form>` (a row cannot wrap one `<form>`; the bar above the table uses the same form). Filter submits are debounced by default (`filterDebounceMs: 300`); set `debounceMs: 0` on a column/filter to make that control submit immediately.
+
+```javascript
+filterLayout: "above" // labeled fields before the table; omit or "header" for the thead row
+```
 
 ---
 

@@ -187,6 +187,10 @@
     max-width: 100%;
     box-sizing: border-box;
   }
+  .custom-table-shell .kgrid-filter-field {
+    flex-basis: 100%;
+    max-width: none;
+  }
 }
 
 tr.new-record-row {
@@ -612,6 +616,51 @@ th.kgrid-row-actions {
 .custom-table .thead-filters th {
   background-color: var(--kgrid-filter-bg);
   overflow: visible;
+}
+
+/* filterLayout: "above" — labeled fields before the table, not in thead. */
+.kgrid-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.65rem 0.85rem;
+  padding: 0.15rem 0 0.75rem;
+}
+.kgrid-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1 1 11rem;
+  min-width: 9rem;
+  max-width: 16rem;
+}
+.kgrid-filter-field.kgrid-user-hidden {
+  display: none;
+}
+.kgrid-filter-field:has(.kgrid-date-range) {
+  flex-basis: 16rem;
+  max-width: 22rem;
+}
+.kgrid-filter-bar:not(:has(.kgrid-filter-field:not(.kgrid-user-hidden))) {
+  display: none;
+}
+.kgrid-filter-label {
+  font-weight: 600;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  color: var(--kgrid-muted);
+}
+.kgrid-filter-field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.kgrid-filter-field select,
+.kgrid-filter-field textarea,
+.kgrid-filter-field .form-control,
+.kgrid-filter-field .form-select,
+.kgrid-filter-field .kgrid-multi-select,
+.kgrid-filter-field .kgrid-date-range,
+.kgrid-filter-field .select2-container {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 .custom-table .main-tbody td {
   overflow: hidden;

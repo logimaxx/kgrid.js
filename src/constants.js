@@ -65,6 +65,12 @@
 
         },
         "filtersRowAttrs": null,
+        /**
+         * Where filter controls render when features.filtering is on.
+         * "header" — inputs in the thead row (aligned to columns).
+         * "above" — labeled fields in a bar before the table.
+         */
+        filterLayout: "header",
         /** Page size choices in paging footer <select> */
         pagingPageSizes: [10, 25, 50, 75],
         pagingDefaultSize: 10,

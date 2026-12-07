@@ -201,7 +201,7 @@ Required regions inside `table.custom-table`:
 
 Template placeholders: `{{EMPTY_ROW_MESSAGE}}`, `{{PAGE_SIZE_OPTIONS}}`, `{{PAGES_DATA_PAGESIZE}}`, `{{PAGING_FOOTER_LABEL}}` — see `KGrid.TABLE_SHELL_TEMPLATE` / [table-shell.md](table-shell.md).
 
-**Forms:** Row/filter inputs cannot sit inside `<tr><form>`. KGrid uses hidden `<form>` + `form="id"` on controls. Do not remove this pattern.
+**Forms:** Row/filter inputs cannot sit inside `<tr><form>`. KGrid uses a hidden `<form>` + `form="id"` on controls, including when `filterLayout` is `"above"`. Do not remove this pattern.
 
 ---
 
@@ -230,6 +230,7 @@ Deprecated: `setEditMode`, `toggleEditMode` — use `setInteraction`.
 | Column chooser | `features.columnChooser` + `storageKey` |
 | Persist filters, sort, and paging on reload | `storageKey` (+ optional `filterStorageScope`; layout stays unscoped) |
 | Programmatic filter | `grid.filterForm.filter("name", "x", "~=~")` |
+| Filters above the table | `filterLayout: "above"` (default `"header"` keeps the thead row) |
 | Reload data | `grid.instance.loadFromRemote()` |
 | Custom delete modal | `KGrid.configure({ deleteConfirm })` |
 | Custom field widget | `KGrid.registerFieldType("myType", { create({ mode, col, config }) { return { $input }; } })` |

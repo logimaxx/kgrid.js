@@ -1,4 +1,4 @@
-/*! @logimaxx/kgrid | (c) Logimaxx System SRL — proprietary | https://logimaxx.ro | built 2026-11-17T14:55:40.243Z */
+/*! @logimaxx/kgrid | (c) Logimaxx System SRL — proprietary | https://logimaxx.ro | built 2026-12-07T13:10:45.558Z */
 
 /* --- configure.js --- */
 /**
@@ -258,6 +258,12 @@
 
         },
         "filtersRowAttrs": null,
+        /**
+         * Where filter controls render when features.filtering is on.
+         * "header" — inputs in the thead row (aligned to columns).
+         * "above" — labeled fields in a bar before the table.
+         */
+        filterLayout: "header",
         /** Page size choices in paging footer <select> */
         pagingPageSizes: [10, 25, 50, 75],
         pagingDefaultSize: 10,
@@ -2649,28 +2655,55 @@
     };
 
     /**
-     * Setup filtering row.
-     * Filter inputs live in <th> cells; they cannot sit inside one <form> in a <tr>.
-     * Each control uses the HTML form="" attribute pointing at a hidden <form id="…"> (see setupFilterHeader).
+     * Where filter controls render. "header" (default) is the thead row.
+     * "above" is a labeled bar before the table; the submit form stays hidden.
+     * @returns {"header"|"above"}
+     */
+    CT.resolveFilterLayout = function (options) {
+        const layout = options && options.filterLayout;
+        if (layout == null || layout === "" || layout === "header") {
+            return "header";
+        }
+        if (layout === "above") {
+            return "above";
+        }
+        throw new Error(
+            'filterLayout must be "header" or "above", got ' + JSON.stringify(layout)
+        );
+    };
+
+    /**
+     * Setup filtering.
+     * Header layout: inputs live in <th> cells. A <form> cannot wrap a <tr>,
+     * so each control uses form="" on a hidden <form id="…">.
+     * Above layout: the same hidden form, with a labeled .kgrid-filter-bar before the table.
      * @returns {jQuery|null} hidden filter form element (for FilterForm / KViews)
      */
     CT.setupFilterHeader = function (table, options) {
         if (!options.features || !options.features.filtering) {
             return null;
         }
+        const layout = CT.resolveFilterLayout(options);
         const theadFilters = table.find(".thead-filters");
         theadFilters.empty();
 
         const columns = [...options.columns];
-        const filtersRow = $("<tr>");
-        filtersRow.appendTo(theadFilters);
         const filterFormId = "filter_form_" + CT.uuid();
         const filterForm = $("<form>")
             .attr("id", filterFormId)
             .attr("hidden", "hidden")
             .attr("aria-hidden", "true")
-            .addClass("table-filter-form")
-            .insertBefore(table);
+            .addClass("table-filter-form");
+
+        let filtersRow = null;
+        let $bar = null;
+        if (layout === "above") {
+            $bar = $("<div>").addClass("kgrid-filter-bar").insertBefore(table);
+            filterForm.appendTo($bar);
+        } else {
+            filtersRow = $("<tr>").appendTo(theadFilters);
+            filterForm.insertBefore(table);
+        }
 
         columns.forEach((col) => {
             const filter = col.filter || {};
@@ -2697,10 +2730,14 @@
                 return;
             }
 
-            let filterCell = $("<th>").appendTo(filtersRow).attr("data-label", col.label);
-            CT.applyColumnCellMeta(filterCell, col);
-
-            if (col.features.filter === false) {
+            let filterCell = null;
+            if (layout === "header") {
+                filterCell = $("<th>").appendTo(filtersRow).attr("data-label", col.label);
+                CT.applyColumnCellMeta(filterCell, col);
+                if (col.features.filter === false) {
+                    return;
+                }
+            } else if (col.features.filter === false) {
                 return;
             }
             if (!col.name) {
@@ -2708,6 +2745,14 @@
                     "Column must have a name when column.features.filter is true: \n" +
                         JSON.stringify(col, null, 2)
                 );
+            }
+            if (layout === "above") {
+                filterCell = $("<div>").addClass("kgrid-filter-field").appendTo($bar);
+                $("<label>")
+                    .addClass("kgrid-filter-label")
+                    .text(col.label || col.name)
+                    .appendTo(filterCell);
+                CT.applyColumnCellMeta(filterCell, col);
             }
 
             let input;
@@ -2794,6 +2839,25 @@
                 }
             }
 
+            if (layout === "above") {
+                let $labeled = input;
+                if (filter.type === "date_range") {
+                    $labeled = filterCell.find(".kgrid-date-range-display");
+                } else if (filter.type === "multi_select") {
+                    $labeled = filterCell.find(".kgrid-multi-select-toggle");
+                }
+                if ($labeled && $labeled.length) {
+                    const controlId =
+                        filterFormId +
+                        "_" +
+                        String(col.name).replace(/[^A-Za-z0-9_-]/g, "_");
+                    if (!$labeled.attr("id")) {
+                        $labeled.attr("id", controlId);
+                    }
+                    filterCell.children("label.kgrid-filter-label").attr("for", $labeled.attr("id"));
+                }
+            }
+
             const submitFilterForm = function () {
                 const form = this.form;
                 if (form) {
@@ -2809,11 +2873,16 @@
             });
         });
 
-        if (CT.hasActionColumn(options)) {
+        if (layout === "header" && CT.hasActionColumn(options)) {
             $("<th>")
                 .addClass("kgrid-row-actions")
                 .attr("data-label", "Actions")
                 .appendTo(filtersRow);
+        }
+
+        if ($bar && !$bar.children(".kgrid-filter-field").length) {
+            filterForm.insertBefore(table);
+            $bar.remove();
         }
 
         return filterForm;
@@ -4083,6 +4152,10 @@
         $rows.each(function () {
             CT.applyLayoutToRow($(this), columns);
         });
+        const $bar = $table.prevAll(".kgrid-filter-bar").first();
+        if ($bar.length) {
+            CT.applyLayoutToRow($bar, columns);
+        }
         const visible = CT.layoutVisibleColumns(columns);
         const hasActions = $table.find(".kgrid-row-actions").length > 0;
         CT.syncActionColumnColgroup($table, visible.length, hasActions, options, visible);
